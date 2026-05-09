@@ -1,0 +1,153 @@
+<div class="flex h-screen bg-slate-50 font-sans">
+
+    <!-- 🔥 SIDEBAR -->
+    <aside class="w-72 bg-white border-r border-slate-200 flex flex-col shadow-sm relative z-20">
+
+        <!-- LOGO MAYORA & APP TITLE -->
+        <div class="px-6 py-6 border-b border-slate-100 flex items-center gap-3">
+            <img src="assets/logo/Mayora.png" alt="Mayora Logo" class="h-8 object-contain">
+            <div class="h-6 w-px bg-slate-300 mx-1"></div> <!-- Divider -->
+            <h1 class="text-lg font-bold bg-gradient-to-r from-red-600 to-red-800 bg-clip-text text-transparent tracking-tight">
+                Meeting Room
+            </h1>
+        </div>
+
+        <!-- MENU -->
+        <nav class="flex-1 px-4 py-6 space-y-2 text-sm overflow-y-auto">
+
+            <p class="px-4 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Main Menu</p>
+
+            <!-- Dashboard -->
+            <a routerLink="/" 
+               routerLinkActive="bg-red-50 text-red-700 shadow-sm ring-1 ring-red-100"
+               [routerLinkActiveOptions]="{exact: true}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 group">
+                <svg class="w-5 h-5 transition-colors group-hover:text-red-600"
+                     [ngClass]="{'text-red-600': router.url === '/'}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span class="font-medium">Dashboard</span>
+            </a>
+
+            <!-- Create Booking -->
+            <a routerLink="/create" 
+               routerLinkActive="bg-red-50 text-red-700 shadow-sm ring-1 ring-red-100"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 group">
+                <svg class="w-5 h-5 transition-colors group-hover:text-red-600"
+                     [ngClass]="{'text-red-600': router.url.includes('create')}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span class="font-medium">Create Booking</span>
+            </a>
+
+            <!-- ADMIN SECTION DIVIDER -->
+            <div *ngIf="authService.isAdmin()" class="pt-4 pb-1">
+                <p class="px-4 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Administration</p>
+            </div>
+
+            <!-- Manage Rooms -->
+            <a *ngIf="authService.isAdmin()" 
+               routerLink="/rooms" 
+               routerLinkActive="bg-red-50 text-red-700 shadow-sm ring-1 ring-red-100"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 group">
+                <svg class="w-5 h-5 transition-colors group-hover:text-red-600"
+                     [ngClass]="{'text-red-600': router.url.includes('admin/rooms')}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <!-- Ikon Gedung / Ruangan -->
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1v1H9V7zm5 0h1v1h-1V7zm-5 4h1v1H9v-1zm5 0h1v1h-1v-1zm-5 4h1v1H9v-1zm5 0h1v1h-1v-1z" />
+                </svg>
+                <span class="font-medium">Manage Rooms</span>
+            </a>
+
+            <!-- Admin Panel (Booking Requests) -->
+            <a *ngIf="authService.isAdmin()" 
+               routerLink="/admin"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="bg-red-50 text-red-700 shadow-sm ring-1 ring-red-100"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 group">
+                <svg class="w-5 h-5 transition-colors group-hover:text-red-600"
+                     [ngClass]="{'text-red-600': router.url === '/admin'}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="font-medium">Booking Requests</span>
+            </a>
+
+        </nav>
+
+        <!-- FOOTER / USER PROFILE -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-red-500 to-red-700 text-white flex items-center justify-center rounded-full text-sm font-bold shadow-md">
+                        {{ userEmail.charAt(0).toUpperCase() }}
+                    </div>
+                    <div class="text-sm overflow-hidden">
+                        <p class="text-slate-400 text-[11px] font-semibold uppercase tracking-wide">Logged in as</p>
+                        <p class="font-semibold text-slate-800 truncate" [title]="userEmail">
+                            {{ userEmail }}
+                        </p>
+                    </div>
+                </div>
+
+                <button (click)="onLogout()"
+                    class="w-full flex items-center justify-center gap-2 px-3 py-2 text-red-600 hover:text-white hover:bg-red-600 rounded-xl transition-all duration-300 text-sm font-medium border border-transparent hover:border-red-600 hover:shadow-md hover:shadow-red-200">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- 🔥 MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col overflow-hidden relative">
+
+        <!-- TOPBAR -->
+        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 py-5 flex justify-between items-center sticky top-0 z-10">
+
+            <!-- TITLE -->
+            <div class="flex items-center gap-4">
+                <h2 class="text-xl font-bold text-slate-800">
+                    {{ router.url === '/' ? 'Dashboard Overview' :
+                       router.url.includes('create') ? 'Create New Booking' :
+                       router.url.includes('admin/rooms') ? 'Manage Rooms' : 
+                       router.url.includes('admin') ? 'Booking Requests' : 'Dashboard' }}
+                </h2>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="flex items-center gap-6">
+
+                <div class="h-8 w-px bg-slate-200"></div> <!-- Divider -->
+
+                <!-- USER INFO -->
+                <div class="flex items-center gap-3 cursor-pointer group">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-semibold text-slate-800 group-hover:text-red-600 transition-colors">
+                            {{ userEmail.split('@')[0] }}
+                        </p>
+                        <p class="text-xs text-slate-500">Mayora Employee</p>
+                    </div>
+                    <div class="w-10 h-10 bg-gradient-to-tr from-red-600 to-red-400 text-white flex items-center justify-center rounded-xl text-sm font-bold shadow-sm group-hover:shadow-md transition-all">
+                        {{ userEmail.charAt(0).toUpperCase() }}
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- ROUTER OUTLET CONTAINER -->
+        <main class="flex-1 overflow-y-auto p-8 bg-slate-50">
+            <div class="max-w-7xl mx-auto">
+                <router-outlet></router-outlet>
+            </div>
+        </main>
+
+    </div>
+
+</div>

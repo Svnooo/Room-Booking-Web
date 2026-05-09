@@ -1,0 +1,141 @@
+<!-- LOADING STATE -->
+<div *ngIf="isLoading" class="flex flex-col items-center justify-center py-20">
+  <div class="relative w-12 h-12">
+    <div class="absolute inset-0 border-4 border-slate-100 rounded-full"></div>
+    <div class="absolute inset-0 border-4 border-red-600 rounded-full border-t-transparent animate-spin"></div>
+  </div>
+  <h3 class="text-lg font-semibold text-slate-700 mt-6">Fetching Requests...</h3>
+  <p class="text-sm text-slate-400 mt-1">Please wait while we load the data</p>
+</div>
+
+<!-- DATA CONTAINER -->
+<div *ngIf="!isLoading" class="max-w-5xl mx-auto">
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="filteredBookings.length === 0"
+       class="flex flex-col items-center justify-center text-center py-20 px-4 bg-white border border-slate-100 rounded-3xl shadow-sm">
+    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-5 text-slate-400">
+      <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+    </div>
+    <h3 class="text-xl font-bold text-slate-800">All Caught Up!</h3>
+    <p class="text-slate-500 mt-2 max-w-sm">There are no booking requests matching your current filter.</p>
+  </div>
+
+  <!-- BOOKING LIST -->
+  <div *ngIf="filteredBookings.length > 0" class="grid grid-cols-1 gap-5">
+
+    <div *ngFor="let b of filteredBookings"
+         class="group bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-red-200 transition-all duration-300 relative overflow-hidden flex flex-col">
+
+      <!-- Hover indicator line -->
+      <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+      <!-- TOP: Info & Status -->
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        
+        <!-- Room & User -->
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <h2 class="text-xl font-bold text-slate-800">{{ b.roomName }}</h2>
+            <!-- Tanda jika Pending (Bisa dihapus jika dirasa terlalu ramai) -->
+            <span *ngIf="b.status === 'PENDING'" class="flex h-3 w-3 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+            </span>
+          </div>
+          
+          <div class="flex items-center gap-2 text-sm text-slate-500">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>Requested by <span class="font-bold text-slate-700">{{ b.userName }}</span></span>
+          </div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="shrink-0">
+          <span class="inline-flex items-center px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg border"
+                [ngClass]="{
+                  'bg-amber-50 text-amber-700 border-amber-200': b.status === 'PENDING',
+                  'bg-emerald-50 text-emerald-700 border-emerald-200': b.status === 'APPROVED',
+                  'bg-rose-50 text-rose-700 border-rose-200': b.status === 'REJECTED',
+                  'bg-slate-100 text-slate-600 border-slate-200': b.status === 'CANCELLED'
+                }">
+            <span class="w-1.5 h-1.5 rounded-full mr-2"
+                  [ngClass]="{
+                    'bg-amber-500': b.status === 'PENDING',
+                    'bg-emerald-500': b.status === 'APPROVED',
+                    'bg-rose-500': b.status === 'REJECTED',
+                    'bg-slate-500': b.status === 'CANCELLED'
+                  }"></span>
+            {{ b.status }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- MIDDLE: Schedule & Purpose -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6 mb-2 text-sm flex-grow">
+        
+        <!-- Schedule -->
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-slate-50 rounded-lg text-slate-400">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-0.5">Schedule</p>
+            <p class="font-medium text-slate-800">
+              {{ b.startTime | date:'MMM d, y HH:mm' }} <span class="text-slate-400 mx-1">→</span> {{ b.endTime | date:'HH:mm' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Purpose -->
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-slate-50 rounded-lg text-slate-400">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-0.5">Purpose</p>
+            <p class="font-medium text-slate-800">
+              {{ b.purpose }}
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM: Admin Actions (Only show if PENDING) -->
+      <div *ngIf="b.status === 'PENDING'" class="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
+        
+        <!-- Reject Button -->
+        <button (click)="reject(b.id)" 
+                class="inline-flex items-center gap-2 px-4 py-2 bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 hover:border-rose-300 rounded-xl font-semibold transition-all shadow-sm">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Reject
+        </button>
+
+        <!-- Approve Button -->
+        <button (click)="approve(b.id)" 
+                class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white rounded-xl font-semibold transition-all shadow-sm">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Approve
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
