@@ -2,6 +2,7 @@ import { FormsModule } from '@angular/forms';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BookingService } from '../../../booking/services/booking.service';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-approval-page',
@@ -22,7 +23,8 @@ export class ApprovalPageComponent implements OnInit {
 
   constructor(
     private bookingService: BookingService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -47,10 +49,18 @@ export class ApprovalPageComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-
-        this.errorMessage = 'Failed to load bookings';
+        let errorMsg = 'Failed to load bookings. Please verify your connection.';
+        if (err.status === 403 || err.status === 401) {
+          errorMsg = 'Session Expired: You are unauthorized to view booking approvals. Please log in as an administrator.';
+        } else if (err.status >= 500) {
+          errorMsg = 'Internal Server Error (500) from backend. Please check database status.';
+        } else if (err.error && err.error.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        this.errorMessage = errorMsg;
         this.isLoading = false;
-
         this.cdr.detectChanges();
       }
     });
@@ -72,16 +82,27 @@ export class ApprovalPageComponent implements OnInit {
     if (this.isActionLoading) return;
 
     this.isActionLoading = true;
+    this.errorMessage = '';
 
     this.bookingService.approveBooking(id).subscribe({
       next: () => {
         this.updateLocal(id, 'APPROVED');
         this.isActionLoading = false;
+        this.toastService.success('Booking Approved', 'The booking request has been successfully approved.');
       },
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Failed to approve';
+        let errorMsg = 'Failed to approve booking. Please verify your connection.';
+        if (err.status === 403 || err.status === 401) {
+          errorMsg = 'Session Expired: You are unauthorized to approve reservations. Please log in as an administrator.';
+        } else if (err.error && err.error.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        this.errorMessage = errorMsg;
         this.isActionLoading = false;
+        this.toastService.error('Action Failed', errorMsg);
       }
     });
   }
@@ -91,18 +112,34 @@ export class ApprovalPageComponent implements OnInit {
     if (this.isActionLoading) return;
 
     this.isActionLoading = true;
+    this.errorMessage = '';
 
     this.bookingService.rejectBooking(id).subscribe({
       next: () => {
         this.updateLocal(id, 'REJECTED');
         this.isActionLoading = false;
+        this.toastService.success('Booking Rejected', 'The booking request has been rejected.');
       },
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Failed to reject';
+        let errorMsg = 'Failed to reject booking. Please verify your connection.';
+        if (err.status === 403 || err.status === 401) {
+          errorMsg = 'Session Expired: You are unauthorized to reject reservations. Please log in as an administrator.';
+        } else if (err.error && err.error.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        this.errorMessage = errorMsg;
         this.isActionLoading = false;
+        this.toastService.error('Action Failed', errorMsg);
       }
     });
+  }
+
+  getLinkedProject(bookingId: number): any {
+    const data = localStorage.getItem(`booking_project_${bookingId}`);
+    return data ? JSON.parse(data) : null;
   }
 
   // 🔥 UPDATE LOCAL (tanpa reload)
